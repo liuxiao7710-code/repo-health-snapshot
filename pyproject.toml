@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "repo-health-snapshot"
+version = "0.1.0"
+description = "A zero-dependency CLI that summarizes open source repository maintenance health."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Open Source Maintainers" }]
+keywords = ["open-source", "maintenance", "repository", "cli", "health"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Software Development :: Quality Assurance",
+]
+
+[project.scripts]
+repo-health-snapshot = "repo_health_snapshot.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
