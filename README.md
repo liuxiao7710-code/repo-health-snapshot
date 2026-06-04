@@ -1,5 +1,7 @@
 # repo-health-snapshot
 
+[![CI](https://github.com/liuxiao7710-code/repo-health-snapshot/actions/workflows/ci.yml/badge.svg)](https://github.com/liuxiao7710-code/repo-health-snapshot/actions/workflows/ci.yml)
+
 `repo-health-snapshot` is a small, zero-dependency CLI for maintainers who want a quick read on repository hygiene before a release, grant application, security review, or handoff.
 
 It scans a local repository and reports the basics that often decide whether a project feels maintained:
@@ -39,9 +41,27 @@ Score: 85/100
 - Security policy missing
 ```
 
+Example JSON output from this repository:
+
+```json
+{
+  "score": 100,
+  "max_score": 100,
+  "file_count": 12,
+  "todo_count": 11
+}
+```
+
 ## Why this exists
 
 Maintainers often know what is wrong in their projects, but the checklist lives in their head. This tool makes that checklist repeatable and easy to run in CI.
+
+## Maintenance roadmap
+
+- Add ecosystem-specific checks for Python, Node.js, Go, and Rust repositories.
+- Add compact CI annotations for failed checks.
+- Add a fixture suite with common repository layouts.
+- Document recommended score thresholds for early-stage and mature projects.
 
 ## Development
 

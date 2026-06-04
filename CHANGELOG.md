@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Added a CI badge, real JSON example output, and a maintenance roadmap to the README.
+
 ## 0.1.0 - 2026-06-03
 
 - Added repository health scoring for README, license, metadata, CI, tests, contributing guide, security policy, changelog, gitignore, and TODO/FIXME debt.
