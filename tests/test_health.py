@@ -42,6 +42,19 @@ class RepoHealthSnapshotTests(unittest.TestCase):
             self.assertIn("Repository Health Snapshot", markdown)
             self.assertIn("License present", markdown)
 
+    def test_extra_ignore_dir_excludes_generated_files(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            (root / "README.md").write_text("# Example\n", encoding="utf-8")
+            generated = root / "generated"
+            generated.mkdir()
+            (generated / "artifact.py").write_text("# TODO generated debt\n", encoding="utf-8")
+
+            snapshot = analyze_repo(root, extra_ignore_dirs=["generated"])
+
+            self.assertEqual(snapshot.todo_count, 0)
+            self.assertEqual(snapshot.file_count, 1)
+
     def test_cli_json_output(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)

@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Iterable
 
 
-IGNORE_DIRS = {
+DEFAULT_IGNORE_DIRS = {
     ".git",
     ".hg",
     ".svn",
@@ -44,9 +44,10 @@ class Snapshot:
     checks: list[Check]
 
 
-def iter_repo_files(root: Path) -> Iterable[Path]:
+def iter_repo_files(root: Path, ignored_dirs: Iterable[str] | None = None) -> Iterable[Path]:
+    ignore_set = {name.lower() for name in (ignored_dirs or DEFAULT_IGNORE_DIRS)}
     for current, dirnames, filenames in os.walk(root):
-        dirnames[:] = [name for name in dirnames if name not in IGNORE_DIRS]
+        dirnames[:] = [name for name in dirnames if name.lower() not in ignore_set]
         current_path = Path(current)
         for filename in filenames:
             yield current_path / filename
@@ -93,12 +94,14 @@ def has_tests(root: Path, files: list[Path]) -> bool:
     return any(any(pattern.search(str(path)) for pattern in test_patterns) for path in files)
 
 
-def analyze_repo(path: str | Path) -> Snapshot:
+def analyze_repo(path: str | Path, extra_ignore_dirs: Iterable[str] | None = None) -> Snapshot:
     root = Path(path).resolve()
     if not root.exists() or not root.is_dir():
         raise FileNotFoundError(f"Repository path does not exist or is not a directory: {root}")
 
-    files = list(iter_repo_files(root))
+    ignored_dirs = set(DEFAULT_IGNORE_DIRS)
+    ignored_dirs.update(extra_ignore_dirs or [])
+    files = list(iter_repo_files(root, ignored_dirs))
     todo_total = count_todos(files)
 
     metadata_files = ["pyproject.toml", "package.json", "cargo.toml", "go.mod", "pom.xml", "composer.json"]
@@ -154,12 +157,13 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("path", nargs="?", default=".", help="Repository path to scan.")
     parser.add_argument("--format", choices=["markdown", "json"], default="markdown", help="Output format.")
     parser.add_argument("--fail-under", type=int, default=None, help="Exit with status 2 when score is below this value.")
+    parser.add_argument("--ignore-dir", action="append", default=[], help="Additional directory name to ignore. May be used more than once.")
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    snapshot = analyze_repo(args.path)
+    snapshot = analyze_repo(args.path, args.ignore_dir)
     if args.format == "json":
         print(json.dumps(asdict(snapshot), indent=2))
     else:

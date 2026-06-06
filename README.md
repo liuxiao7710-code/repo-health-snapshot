@@ -24,6 +24,7 @@ python -m pip install .
 repo-health-snapshot /path/to/repo
 repo-health-snapshot /path/to/repo --format json
 repo-health-snapshot /path/to/repo --fail-under 80
+repo-health-snapshot /path/to/repo --ignore-dir generated --ignore-dir fixtures
 ```
 
 Example Markdown output:
